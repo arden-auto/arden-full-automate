@@ -1,0 +1,68 @@
+name: Ali Sheet Reprice (one-off)
+
+# Puts the user's SEPARATE AliExpress spreadsheet (CSV-upload listings) on the store's profit schedule.
+# probe = read-only look at the sheet; dry = compute, write nothing; apply = backup tab + write prices +
+# push to OnBuy by SKU + upload the price CSV artifact. See ali_reprice.py.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe | dry | apply"
+        required: false
+        default: "probe"
+      sheet_key:
+        description: "Spreadsheet key (the id in the sheet's URL)"
+        required: true
+      tab:
+        description: "Worksheet (empty = first tab)"
+        required: false
+        default: ""
+      cost_col:
+        description: "Cost column header"
+        required: false
+        default: "Cost Price (£)"
+      max_changes:
+        description: "apply: refuse when more rows than this would change (0 = no cap)"
+        required: false
+        default: "0"
+
+concurrency:
+  group: onbuy-api
+  cancel-in-progress: false
+
+jobs:
+  reprice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Reprice
+        env:
+          MODE: ${{ inputs.mode }}
+          SHEET_KEY: ${{ inputs.sheet_key }}
+          TAB: ${{ inputs.tab }}
+          COST_COL: ${{ inputs.cost_col }}
+          MAX_CHANGES: ${{ inputs.max_changes }}
+          PROFIT_SCHEDULE: ${{ vars.PROFIT_SCHEDULE }}
+          FEE_MODE: ${{ vars.FEE_MODE }}
+          FEE_TIER_MODE: ${{ vars.FEE_TIER_MODE }}
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          ONBUY_CONSUMER_KEY: ${{ secrets.ONBUY_CONSUMER_KEY }}
+          ONBUY_SECRET_KEY: ${{ secrets.ONBUY_SECRET_KEY }}
+          ONBUY_SELLER_ID: ${{ secrets.ONBUY_SELLER_ID }}
+          ONBUY_SITE_ID: ${{ secrets.ONBUY_SITE_ID }}
+        run: python -u ali_reprice.py
+      - name: Upload the CSV
+        if: ${{ inputs.mode == 'apply' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ali-reprice
+          path: out/
+          if-no-files-found: error
