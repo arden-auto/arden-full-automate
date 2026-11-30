@@ -65,9 +65,10 @@ def main():
     sku_col = next((h for h in header if h.lower() in ("sku", "seller sku", "product sku")), None)
     price_col = next((h for h in header if "selling price" in h.lower()), None)
     fee_col = next((h for h in header if h.lower().startswith("fee")), None)
+    ship_col = next((h for h in header if "shipping cost" in h.lower()), None)
     if not sku_col or COST_COL not in ix or not price_col:
         raise SystemExit(f"columns not found: sku={sku_col} cost={COST_COL in ix} price={price_col}")
-    print(f"using: SKU='{sku_col}' cost='{COST_COL}' price='{price_col}' fee='{fee_col}'")
+    print(f"using: SKU='{sku_col}' cost='{COST_COL}' + shipping='{ship_col}' price='{price_col}' fee='{fee_col}'")
 
     plan = []        # (row index 1-based, sku, cost, old price, new price, profit pct)
     skipped = 0
@@ -76,9 +77,11 @@ def main():
             i = ix.get(col)
             return row[i] if i is not None and i < len(row) else ""
         sku = str(cell(sku_col)).strip()
-        cost = to_float(cell(COST_COL))
+        base = to_float(cell(COST_COL))
+        ship = to_float(cell(ship_col)) if ship_col else 0.0
+        cost = base + ship           # the schedule's margin is on cost + shipping, like the main sheet
         old = to_float(cell(price_col))
-        if not sku or cost <= 0:
+        if not sku or base <= 0:
             skipped += 1
             continue
         pct = pricing.profit_percent_for(cost)
