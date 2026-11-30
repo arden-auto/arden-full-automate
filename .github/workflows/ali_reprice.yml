@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "probe | dry | apply"
+        description: "probe | dry | apply | profitcol (write the Profit % column, sheet only)"
         required: false
         default: "probe"
       sheet_key:
@@ -27,8 +27,10 @@ on:
         required: false
         default: "0"
 
+# probe/profitcol read and write the SHEET only - they must not queue behind (or steal the pending slot of)
+# the OnBuy syncs, so only the modes that call OnBuy share the onbuy-api group.
 concurrency:
-  group: onbuy-api
+  group: ${{ (inputs.mode == 'probe' || inputs.mode == 'profitcol') && 'ali-sheet-only' || 'onbuy-api' }}
   cancel-in-progress: false
 
 jobs:

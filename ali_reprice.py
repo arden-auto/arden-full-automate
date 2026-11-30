@@ -70,6 +70,39 @@ def main():
         raise SystemExit(f"columns not found: sku={sku_col} cost={COST_COL in ix} price={price_col}")
     print(f"using: SKU='{sku_col}' cost='{COST_COL}' + shipping='{ship_col}' price='{price_col}' fee='{fee_col}'")
 
+    if MODE == "profitcol":
+        # user 2026-11-30: "show profit percentages for all in a new column named Profit %" - the percent the
+        # schedule gives each row's cost (what the reprice applied); rows with no SKU or no cost stay blank.
+        col_name = "Profit %"
+        if col_name in ix:
+            pcol = ix[col_name] + 1
+            print(f"column '{col_name}' already at position {pcol} - refreshing its values")
+        else:
+            pcol = len(header) + 1
+            if pcol > ws.col_count:
+                with_retry(lambda: ws.add_cols(1), what="add column", max_attempts=3)
+            with_retry(lambda: ws.update_cell(1, pcol, col_name), what="profit header", max_attempts=3)
+            print(f"column '{col_name}' created at position {pcol}")
+        cells, filled = [], 0
+        for rix, row in enumerate(values[1:], start=2):
+            def cell(col):
+                i = ix.get(col)
+                return row[i] if i is not None and i < len(row) else ""
+            sku = str(cell(sku_col)).strip()
+            base = to_float(cell(COST_COL))
+            ship = to_float(cell(ship_col)) if ship_col else 0.0
+            val = ""
+            if sku and base > 0:
+                val = pricing.profit_percent_for(base + ship)
+                filled += 1
+            cells.append({"range": gspread.utils.rowcol_to_a1(rix, pcol), "values": [[val]]})
+        for i in range(0, len(cells), 400):
+            part = cells[i:i + 400]
+            with_retry(lambda part=part: ws.batch_update(part, value_input_option="RAW"),
+                       what="profit column write", max_attempts=5)
+        print(f"Profit % written for {filled} row(s), blank on {len(cells) - filled} (no SKU / no cost)")
+        return
+
     plan = []        # (row index 1-based, sku, cost, old price, new price, profit pct)
     skipped = 0
     for rix, row in enumerate(values[1:], start=2):
