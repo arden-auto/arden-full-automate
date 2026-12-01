@@ -1,0 +1,19 @@
+# Brands this store never lists (read by brand_denylist.py; the sync and the catalogue mirror obey it).
+# One brand per line. Put other spellings of the SAME brand on the same line, separated by | . Lines starting with # are notes.
+# The repository variable BLOCKED_BRANDS (e.g. "DKNY, Chloe") replaces this file while it is set.
+# A row with such a brand is not created or updated on OnBuy: its Sync Status says "Blocked brand: ...", its Stock is forced to 0.
+#
+# 2026-12-01 (user order): OnBuy refused these brands on GTV pending brand-authorisation documents we do not hold.
+# They were bulk-listed unintentionally through the API; the user ordered them deleted from GTV and never listed
+# again on any store. The same list guards the whole fleet.
+Carolina Herrera
+Lancome | Lancôme
+Yves Saint Laurent | YSL
+doTERRA
+Tom Ford
+DKNY
+Dolce & Gabbana | Dolce and Gabbana | Dolce&Gabbana
+Michael Kors
+Elizabeth Arden
+Chloe | Chloé
+The Body Shop
