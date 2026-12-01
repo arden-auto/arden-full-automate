@@ -60,3 +60,7 @@
 5051222490693-zzz  # Amazon row 6755: row = Dupray Neat Plus Steam Cleaner Non-Stop & Ref | page = Dupray Neat Plus Steam Cleaner with 17-Piece
 0885334826188-zzz  # Amazon row 6763: row = Salter Coffee & Spice Grinder, Electric, 200 | page = Electric Coffee & Spice Grinder Stainless Ste
 440338496289  # Amazon row 7256: row = Amazon Kindle 16 GB (2024 model) - Light and | page = Amazon Kindle (newest gen) – Lightest and mos
+# 2026-12-01 the nightly found these listings showing ANOTHER product - zeroed and frozen automatically; release only after the page or the row is fixed
+762690533878  # Sheet1 row 6005: row = 12V Vehicle Battery Analyzer Tester Charging | page = TOPDON 12V Auto Car Load Battery Analyse Test
+# 2026-12-01 the nightly found these listings showing ANOTHER product - zeroed and frozen automatically; release only after the page or the row is fixed
+255626538851  # Amazon row 7432: row = SPORTSROYALS Twist Stair Stepper Machine for | page = Sportsroyals Stair Stepper for Exercises-Twis
