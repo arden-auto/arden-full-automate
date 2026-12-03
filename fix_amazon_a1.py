@@ -11,6 +11,7 @@ import sys
 import openpyxl
 
 import restore_sku_column as rsc
+from retry_utils import with_retry
 
 
 def canon(v):
@@ -25,7 +26,7 @@ def canon(v):
 def main():
     rev_id = os.environ["REVISION"].strip()
     creds, gc = rsc._clients()
-    book = rsc.with_retry(lambda: gc.open(rsc.SHEET_NAME), what="sheet open", max_attempts=3)
+    book = with_retry(lambda: gc.open(rsc.SHEET_NAME), what="sheet open", max_attempts=3)
     revs = {r["id"]: r for r in rsc.list_revisions(creds, book.id)}
     if rev_id not in revs:
         raise SystemExit(f"revision {rev_id!r} not found")
@@ -38,7 +39,7 @@ def main():
         old_a.pop()
 
     ws = book.worksheet("Amazon")
-    cur_a = [canon(v) for v in rsc.with_retry(lambda: ws.col_values(1), what="read column A", max_attempts=3)]
+    cur_a = [canon(v) for v in with_retry(lambda: ws.col_values(1), what="read column A", max_attempts=3)]
     while cur_a and not cur_a[-1]:
         cur_a.pop()
 
