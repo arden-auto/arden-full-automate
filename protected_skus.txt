@@ -69,3 +69,9 @@
 262600312901  # Amazon row 7800: row = Lazy-Leaf - Leaf Blower and Vacuum - Powerful | page = Ark Mat Lazy-Leaf Electric Leaf Blower, Garde
 265201745994  # Amazon row 7927: row = Tongfushop 72 Acrylic Paint Pens Dual-Tip Bru | page = Tongfushop 72 Colours Acrylic Paint Pens, Non
 # 2026-12-04 the nightly found these listings showing ANOTHER product - zeroed and frozen automatically; release only after the page or the row is fixed
+# 2026-12-05 the nightly found these listings showing ANOTHER product - zeroed and frozen automatically; release only after the page or the row is fixed
+405838908861  # Sheet1 row 10612: row = Roxel RBS-300 Passive Bookshelf Speaker Pair, | page = Roxel RBS300 Bookshelf Speaker 150W - Oak Woo
+427425102797  # Sheet1 row 11275: row = Android 15 Apple CarPlay For VW GOLF MK5 MK6 | page = Carplay for VW Golf 5 6 Plus Touran Caddy Jet
+# 2026-12-05 the nightly found these listings showing ANOTHER product - zeroed and frozen automatically; release only after the page or the row is fixed
+0309970187064-zzz  # Amazon row 6690: row = Russell Hobbs Air Fryer 4L Rapid Air Technolo | page = Russell Hobbs 27160 SatisFry Medium Digital A
+497999627057  # Amazon row 8485: row = Wahl Groomsman Endurance Cordless Grooming Ki | page = Wahl 6 Piece Haircutting Accessory Kit, Hair
