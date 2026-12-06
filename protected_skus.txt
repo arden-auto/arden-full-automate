@@ -75,3 +75,5 @@
 # 2026-12-05 the nightly found these listings showing ANOTHER product - zeroed and frozen automatically; release only after the page or the row is fixed
 0309970187064-zzz  # Amazon row 6690: row = Russell Hobbs Air Fryer 4L Rapid Air Technolo | page = Russell Hobbs 27160 SatisFry Medium Digital A
 497999627057  # Amazon row 8485: row = Wahl Groomsman Endurance Cordless Grooming Ki | page = Wahl 6 Piece Haircutting Accessory Kit, Hair
+# 2026-12-06 the nightly found these listings showing ANOTHER product - zeroed and frozen automatically; release only after the page or the row is fixed
+440383347161  # Amazon row 7255: row = Amazon Kindle 16 GB (2024 model) - Light and | page = Amazon Kindle (newest gen) – Lightest and mos
