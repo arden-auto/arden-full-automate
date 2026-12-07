@@ -1,0 +1,30 @@
+name: Scan Dup-SKU Products (read-only)
+
+# Lists the products frozen by "Failed: SKU appears on N sheet rows" (both product tabs, the sync's own counting).
+# BACKUP=yes additionally copies the affected rows to a backup tab before a removal - its only write.
+# No OnBuy calls; reads (and at most appends a new tab to) the Google Sheet, so it stays outside the onbuy-api group.
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup:
+        description: "yes = also copy the affected rows to a 'Removed <date> dup-SKU' backup tab"
+        required: false
+        default: "no"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Scan
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          BACKUP: ${{ inputs.backup }}
+        run: python scan_dup_sku_products.py
