@@ -14,6 +14,10 @@ on:
         description: "Repo path of a one-SKU-per-line list file"
         required: false
         default: ""
+      tabs:
+        description: "Comma-separated tabs to touch (empty = every tab with a SKU column)"
+        required: false
+        default: ""
 
 # No OnBuy calls, but it DELETES Sheet rows - joining the onbuy-api group
 # means it can never shift row numbers under a sync that is mid-run
@@ -38,6 +42,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run == 'no' && '0' || '1' }}
           REMOVE_SKUS: ${{ inputs.skus }}
           REMOVE_SKUS_FILE: ${{ inputs.list_file }}
+          TABS: ${{ inputs.tabs }}
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

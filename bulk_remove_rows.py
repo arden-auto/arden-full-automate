@@ -22,6 +22,10 @@ from retry_utils import with_retry
 
 SHEET_NAME = "Arden_Full_Feed_Master"
 DRY_RUN = (os.getenv("DRY_RUN") or "1").strip().lower() not in ("0", "no", "false", "")
+# Comma-separated tab names to touch; empty = every tab with a SKU column (the original behavior). Added 2026-12-07:
+# the dup-SKU product delete must not eat the SKUs' rows out of the 'Prices evened'/'Removed' BACKUP tabs - history
+# stays, only the working tabs (and BuyBox mirrors) lose the rows.
+TABS = [t.strip() for t in (os.getenv("TABS") or "").split(",") if t.strip()]
 
 
 def load_skus():
@@ -55,6 +59,8 @@ def main():
     near_misses = []
     was_on_onbuy = 0
     for tab in book.worksheets():
+        if TABS and tab.title not in TABS:
+            continue
         header = [str(h).strip() for h in tab.row_values(1)]
         if "SKU" not in header:
             continue
