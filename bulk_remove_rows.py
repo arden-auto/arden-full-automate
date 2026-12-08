@@ -11,6 +11,7 @@ digits-only near-miss is reported but never deleted. DRY_RUN is on unless
 set to 0/no. Supabase first, then Sheet rows in descending order (the
 deleteDimension gotcha), chunked.
 """
+import datetime
 import json
 import os
 
@@ -26,6 +27,10 @@ DRY_RUN = (os.getenv("DRY_RUN") or "1").strip().lower() not in ("0", "no", "fals
 # the dup-SKU product delete must not eat the SKUs' rows out of the 'Prices evened'/'Removed' BACKUP tabs - history
 # stays, only the working tabs (and BuyBox mirrors) lose the rows.
 TABS = [t.strip() for t in (os.getenv("TABS") or "").split(",") if t.strip()]
+# Backup before deletion (added 2026-12-08, the suspended-row removal): a live run first copies every matched row to a
+# fresh "Removed <date> <label>" tab, values only, so the removal can be undone by hand. BACKUP=no skips it.
+BACKUP = (os.getenv("BACKUP") or "yes").strip().lower() not in ("0", "no", "false")
+BACKUP_LABEL = (os.getenv("BACKUP_LABEL") or "bulk").strip()
 
 
 def load_skus():
@@ -56,26 +61,34 @@ def main():
 
     found = {}          # sku -> (tab title, row number)
     per_tab = {}        # tab title -> [row numbers]
+    raw = {}            # tab title -> get_all_values (for the backup copy)
     near_misses = []
     was_on_onbuy = 0
     for tab in book.worksheets():
         if TABS and tab.title not in TABS:
             continue
-        header = [str(h).strip() for h in tab.row_values(1)]
+        values = with_retry(tab.get_all_values, what=f"read {tab.title}", max_attempts=3)
+        header = [str(h).strip() for h in (values[0] if values else [])]
         if "SKU" not in header:
             continue
-        data = tab.get_all_records()
+        raw[tab.title] = values
+        ix_sku = header.index("SKU")
+        ix_cre = header.index("OnBuy Product Created") if "OnBuy Product Created" in header else None
+        ix_syn = header.index("Sync Status") if "Sync Status" in header else None
+
+        def cell(r, i):
+            return str(r[i]).strip() if i is not None and i < len(r) else ""
+
         hits = []
-        for idx, row in enumerate(data):
-            sku = str(row.get("SKU") or "").replace(",", "").strip()
+        for idx, r in enumerate(values[1:]):
+            sku = cell(r, ix_sku).replace(",", "").strip()
             if not sku:
                 continue
             if sku in target_set:
                 n = idx + 2
                 hits.append(n)
                 found[sku] = (tab.title, n)
-                if str(row.get("OnBuy Product Created") or "").strip().upper() == "TRUE" \
-                        or str(row.get("Sync Status") or "").startswith(("Synced", "Pending Approval", "Awaiting")):
+                if cell(r, ix_cre).upper() == "TRUE" or cell(r, ix_syn).startswith(("Synced", "Pending Approval", "Awaiting")):
                     was_on_onbuy += 1
             else:
                 d = "".join(ch for ch in sku if ch.isdigit())
@@ -102,6 +115,21 @@ def main():
     if not found:
         print("Nothing to delete - done.")
         return
+
+    if BACKUP:
+        name = f"Removed {datetime.date.today().isoformat()} {BACKUP_LABEL}".strip()
+        to_back = [(t, n) for t, ns in per_tab.items() for n in sorted(set(ns))]
+        widest = max((len(raw[t][0]) for t, _n in to_back), default=0)
+        lines = [["Tab", "Row"] + ["" for _ in range(widest)]]
+        for t, n in to_back:
+            r = raw[t][n - 1]
+            lines.append([t, str(n)] + [str(x) for x in r] + ["" for _ in range(widest - len(r))])
+        try:
+            bk = book.worksheet(name)
+        except gspread.exceptions.WorksheetNotFound:
+            bk = book.add_worksheet(title=name, rows=len(lines) + 10, cols=widest + 2)
+        with_retry(lambda: bk.update("A1", lines, value_input_option="RAW"), what="backup write", max_attempts=3)
+        print(f"BACKUP: {len(lines) - 1} row(s) copied to tab {name!r} (each tab's own header is on the tab itself)")
 
     # Supabase first (remove_brand_rejected_skus.py ordering rationale),
     # chunked to keep each PostgREST in.() filter comfortably small.
