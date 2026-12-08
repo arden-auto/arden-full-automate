@@ -18,6 +18,10 @@ on:
         description: "Comma-separated tabs to touch (empty = every tab with a SKU column)"
         required: false
         default: ""
+      backup_label:
+        description: "Label of the 'Removed <date> <label>' backup tab a live run writes first"
+        required: false
+        default: "bulk"
 
 # No OnBuy calls, but it DELETES Sheet rows - joining the onbuy-api group
 # means it can never shift row numbers under a sync that is mid-run
@@ -43,6 +47,7 @@ jobs:
           REMOVE_SKUS: ${{ inputs.skus }}
           REMOVE_SKUS_FILE: ${{ inputs.list_file }}
           TABS: ${{ inputs.tabs }}
+          BACKUP_LABEL: ${{ inputs.backup_label || 'bulk' }}
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
