@@ -19,6 +19,10 @@ on:
         description: "Only rows whose current Category matches this regex (empty = any)"
         required: false
         default: ""
+      skip_same_family:
+        description: "no = also move rows sitting on a sibling leaf of the target category"
+        required: false
+        default: ""
 
 jobs:
   relabel:
@@ -37,6 +41,7 @@ jobs:
           APPLY: ${{ inputs.apply }}
           RULES: ${{ inputs.rules }}
           ONLY_FROM: ${{ inputs.only_from }}
+          SKIP_SAME_FAMILY: ${{ inputs.skip_same_family }}
           FEE_MODE: category
           SHEET_NAME: Arden_Full_Feed_Master
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
