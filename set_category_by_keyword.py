@@ -28,6 +28,7 @@ from retry_utils import with_retry  # noqa: E402
 APPLY = (os.getenv("APPLY") or "").strip().lower() in ("1", "yes", "true")
 SHEET_NAME = os.getenv("SHEET_NAME") or "__SHEET__"
 ONLY_FROM = re.compile(os.getenv("ONLY_FROM"), re.I) if (os.getenv("ONLY_FROM") or "").strip() else None
+ONLY_SKUS = {s.strip() for s in (os.getenv("ONLY_SKUS") or "").split(",") if s.strip()}   # empty = every row the rules match
 SKIP_SAME_FAMILY = (os.getenv("SKIP_SAME_FAMILY") or "1").strip().lower() not in ("0", "no", "false")
 # Machines first, but "3D Printer Filament / Pen / Dryer / Enclosure ..." is the consumable or accessory, not the machine (lookahead);
 # a printer whose title merely mentions the filament it ships with stays a printer. Then pens, then filament.
@@ -105,7 +106,7 @@ def main():
             return str(r[ix[k]]).strip() if k in ix and ix[k] < len(r) else ""
         for n, r in enumerate(values[1:], start=2):
             sku, title = cell(r, "SKU"), cell(r, "Title")
-            if not sku or not title:
+            if not sku or not title or (ONLY_SKUS and sku not in ONLY_SKUS):
                 continue
             for pat, path, cid in rules:
                 if not pat.search(title):

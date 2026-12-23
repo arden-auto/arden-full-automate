@@ -19,6 +19,10 @@ on:
         description: "Only rows whose current Category matches this regex (empty = any)"
         required: false
         default: ""
+      only_skus:
+        description: "Comma-separated SKUs: touch only these rows (empty = every row the rules match)"
+        required: false
+        default: ""
       skip_same_family:
         description: "no = also move rows sitting on a sibling leaf of the target category"
         required: false
@@ -42,6 +46,7 @@ jobs:
           RULES: ${{ inputs.rules }}
           ONLY_FROM: ${{ inputs.only_from }}
           SKIP_SAME_FAMILY: ${{ inputs.skip_same_family }}
+          ONLY_SKUS: ${{ inputs.only_skus }}
           FEE_MODE: category
           SHEET_NAME: Arden_Full_Feed_Master
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
