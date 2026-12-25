@@ -92,3 +92,5 @@
 798139229804  # Sheet1 row 1426: row = Landos Computer Desk 110cm Light Wood Effect | page = Computer Desk for Home Office, Console Table
 # 2026-12-23 the nightly found these listings showing ANOTHER product - zeroed and frozen automatically; release only after the page or the row is fixed
 # 2026-12-24 the nightly found these listings showing ANOTHER product - zeroed and frozen automatically; release only after the page or the row is fixed
+# 2026-12-25 the nightly found these listings showing ANOTHER product - zeroed and frozen automatically; release only after the page or the row is fixed
+867839605154  # Sheet1 row 6600: row = HOMCOM Metal Storage Cabinet with Removable W | page = Garage Metal Storage Cabinet, 180 cm Tall Loc
