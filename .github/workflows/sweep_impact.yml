@@ -69,6 +69,7 @@ jobs:
       - name: Price audit, report only
         if: ${{ !cancelled() }}
         env:
+          SYNC_SWITCH: ${{ vars.SYNC_SWITCH }}
           FIX: ""
         run: python -u audit_price_drift.py
       - name: Upload the sweep
