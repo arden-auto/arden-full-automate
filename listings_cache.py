@@ -50,3 +50,16 @@ def save(items):
         json.dump(items, fh)
     os.replace(tmp, path)
     print(f"listings cache: wrote {len(items)} item(s) to {path}")
+
+
+def pause_for(status, tries_so_far, now=None):
+    """Seconds to wait before a refused listings page is asked for again; None = give up.
+    OnBuy's read limit resets on the CLOCK hour, and one full read of a big store uses nearly
+    all of it (Ardwick 2026-12-30: 184 pages, both daily checks died after ten minutes of
+    120 s waits). So a 429 waits for the next hour, twice at most; server trouble waits 120 s."""
+    if status == 429:
+        now = time.time() if now is None else now
+        return int(3600 - now % 3600) + 60 if tries_so_far < 2 else None
+    if status in (500, 502, 503):
+        return 120 if tries_so_far < 5 else None
+    return None

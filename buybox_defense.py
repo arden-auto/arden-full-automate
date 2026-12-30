@@ -40,6 +40,7 @@ from oauth2client.service_account import ServiceAccountCredentials
 import sheet_tabs
 
 import fees
+import listings_cache
 import pricing
 from onbuy_client import BASE_URL, OnBuyClient
 from retry_utils import PermanentError, RateLimitError, with_retry
@@ -102,9 +103,10 @@ def page_listings(onbuy):
             for _try in range(6):
                 r = onbuy._send("GET", f"{BASE_URL}/listings", what="listings page",
                                 params={"site_id": onbuy.site_id, "limit": limit, "offset": off}, timeout=60)
-                if r.status_code in (429, 500, 502, 503) and _try < 5:
-                    print(f"listings page: HTTP {r.status_code} - waiting 120s before retrying")
-                    time.sleep(120)
+                _wait = listings_cache.pause_for(r.status_code, _try)
+                if _wait:
+                    print(f"listings page: HTTP {r.status_code} - waiting {_wait}s before retrying", flush=True)
+                    time.sleep(_wait)
                     continue
                 r.raise_for_status()
                 return r
